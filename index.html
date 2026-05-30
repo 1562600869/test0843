@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二手相机器材交易记录</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: #f5f6fa;
+        color: #2c3e50;
+        padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #34495e; margin-bottom: 20px; text-align: center; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab {
+        padding: 10px 20px;
+        background: #ecf0f1;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+    .tab.active { background: #3498db; color: white; }
+    .tab:hover:not(.active) { background: #dfe4e6; }
+    .panel { display: none; background: white; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .panel.active { display: block; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 14px; }
+    input, select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #dcdde1;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.2s;
+    }
+    input:focus, select:focus { outline: none; border-color: #3498db; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    button.primary {
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.2s;
+    }
+    button.primary:hover { background: #2980b9; }
+    button.danger {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    button.danger:hover { background: #c0392b; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ecf0f1; font-size: 14px; }
+    th { background: #f8f9fa; font-weight: 600; }
+    tr:hover { background: #f8f9fa; }
+    .summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    .summary-card {
+        background: #f8f9fa;
+        padding: 16px;
+        border-radius: 8px;
+        text-align: center;
+    }
+    .summary-card .label { font-size: 12px; color: #7f8c8d; margin-bottom: 8px; }
+    .summary-card .value { font-size: 24px; font-weight: 600; color: #2c3e50; }
+    .profit-positive { color: #27ae60; font-weight: 600; }
+    .profit-negative { color: #e74c3c; font-weight: 600; }
+    .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 500;
+    }
+    .badge-type-body { background: #ffeaa7; color: #fdcb6e; }
+    .badge-type-lens { background: #81ecec; color: #00b894; }
+    .badge-type-flash { background: #fab1a0; color: #e17055; }
+    .badge-type-tripod { background: #a29bfe; color: #6c5ce7; }
+    .badge-type-filter { background: #74b9ff; color: #0984e3; }
+    .badge-type-accessory { background: #b2bec3; color: #636e72; }
+    .empty { text-align: center; padding: 40px; color: #95a5a6; }
+    .brand-search { display: flex; gap: 8px; margin-bottom: 16px; }
+    .brand-search select { flex: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>📷 二手相机器材交易记录</h1>
+    
+    <div class="tabs">
+        <button class="tab active" data-tab="register">器材登记</button>
+        <button class="tab" data-tab="sell">出售记录</button>
+        <button class="tab" data-tab="holding">持有清单</button>
+        <button class="tab" data-tab="profit">盈亏统计</button>
+        <button class="tab" data-tab="brand">品牌历史</button>
+    </div>
+
+    <div id="register" class="panel active">
+        <h2>器材登记</h2>
+        <form id="eqForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>品名</label>
+                    <input type="text" name="name" required placeholder="如：EOS R5">
+                </div>
+                <div class="form-group">
+                    <label>品牌</label>
+                    <input type="text" name="brand" required placeholder="如：Canon">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>类型</label>
+                    <select name="type" required>
+                        <option value="机身">机身</option>
+                        <option value="镜头">镜头</option>
+                        <option value="闪光灯">闪光灯</option>
+                        <option value="三脚架">三脚架</option>
+                        <option value="滤镜">滤镜</option>
+                        <option value="配件">配件</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>成色</label>
+                    <select name="condition" required>
+                        <option value="全新">全新</option>
+                        <option value="9成新">9成新</option>
+                        <option value="8成新">8成新</option>
+                        <option value="7成以下">7成以下</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>买入价（分，整数）</label>
+                    <input type="number" name="buy_price" required min="0" placeholder="1500000 = 15000元">
+                </div>
+                <div class="form-group">
+                    <label>买入日期</label>
+                    <input type="date" name="buy_date" required>
+                </div>
+            </div>
+            <button type="submit" class="primary">登记器材</button>
+        </form>
+    </div>
+
+    <div id="sell" class="panel">
+        <h2>出售记录</h2>
+        <form id="sellForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>选择器材</label>
+                    <select name="equipment_id" id="eqSelect" required></select>
+                </div>
+                <div class="form-group">
+                    <label>出售价（分，整数）</label>
+                    <input type="number" name="sell_price" required min="0" placeholder="1600000 = 16000元">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>出售平台</label>
+                    <select name="platform" required>
+                        <option value="闲鱼">闲鱼</option>
+                        <option value="转转">转转</option>
+                        <option value="淘宝二手">淘宝二手</option>
+                        <option value="私下交易">私下交易</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>出售日期</label>
+                    <input type="date" name="sell_date" required>
+                </div>
+            </div>
+            <button type="submit" class="primary">记录出售</button>
+        </form>
+    </div>
+
+    <div id="holding" class="panel">
+        <h2>持有清单</h2>
+        <div class="summary">
+            <div class="summary-card">
+                <div class="label">持有数量</div>
+                <div class="value" id="holdCount">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">总成本</div>
+                <div class="value" id="holdTotal">¥0.00</div>
+            </div>
+        </div>
+        <div id="holdingTable"></div>
+    </div>
+
+    <div id="profit" class="panel">
+        <h2>盈亏统计</h2>
+        <div class="summary">
+            <div class="summary-card">
+                <div class="label">已售数量</div>
+                <div class="value" id="soldCount">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">总买入</div>
+                <div class="value" id="totalBuy">¥0.00</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">总卖出</div>
+                <div class="value" id="totalSell">¥0.00</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">总盈亏</div>
+                <div class="value" id="totalProfit">¥0.00</div>
+            </div>
+        </div>
+        <div id="profitTable"></div>
+    </div>
+
+    <div id="brand" class="panel">
+        <h2>品牌交易历史</h2>
+        <div class="brand-search">
+            <select id="brandSelect"></select>
+            <button class="primary" id="searchBrand">查询</button>
+        </div>
+        <div id="brandTable"></div>
+    </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
